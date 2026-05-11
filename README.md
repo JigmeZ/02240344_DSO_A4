@@ -1,142 +1,82 @@
-# 02240344_DSO_A4
-
-# CI/CD Pipeline — Flask + GitHub Actions + Render
-
-A complete DevOps pipeline with automated build, test, and deployment.
+# CI/CD Pipeline Report
+## DSO Assignment 4
 
 ---
 
-##  Project Structure
+## What I Built
+
+A Flask web app with automated testing and deployment using GitHub Actions and Render.
+
+---
+
+## Project Files
 
 ```
-project/
-├── app.py                        # Flask backend application
-├── test_app.py                   # pytest unit tests
-├── requirements.txt              # Python dependencies
-├── render.yaml                   # Render deployment config
+├── app.py              # Flask web app
+├── test_app.py         # Unit tests
+├── requirements.txt    # Dependencies
+├── render.yaml         # Render config
 └── .github/
     └── workflows/
-        └── ci.yml                # GitHub Actions CI/CD pipeline
+        └── ci.yml      # CI/CD pipeline
 ```
 
 ---
 
-## 🛠 Tech Stack
+## Live App URL
+RENDER
+link - https://dso-a4.onrender.com
 
-| Tool             | Purpose                        |
-|------------------|-------------------------------|
-| Flask            | Backend web framework          |
-| pytest           | Unit testing                   |
-| GitHub Actions   | CI/CD automation               |
-| Render           | Cloud deployment platform      |
-| Gunicorn         | Production WSGI server         |
+| Endpoint | Result |
+|----------|--------|
+| `/` | Hello message |
+| `/health` | Health check |
+| `/add/3/4` | Returns 7 |
 
 ---
 
-## CI/CD Pipeline Flow
+## Test Results
 
 ```
-Push to main
-     │
-     ▼
-┌─────────────────────┐
-│  1. Checkout code   │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  2. Setup Python    │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  3. Install deps    │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  4. Lint check      │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  5. Run pytest      │
-└────────┬────────────┘
-         │
-     All pass?
-     /       \
-   YES        NO
-    │          │
-    ▼          ▼
-┌──────────┐   Pipeline fails
-│  Deploy  │    (no deploy)
-│ to Render│
-└──────────┘
+test_app.py::test_home_math      PASSED 
+test_app.py::test_home_route     PASSED 
+test_app.py::test_health_route   PASSED 
+test_app.py::test_add_route      PASSED 
+test_app.py::test_add_zeros      PASSED 
+
+5 passed in 0.15s
 ```
 
 ---
 
-##  Running Tests Locally
+## How the Pipeline Works
 
-```bash
-# Install dependencies
-pip install -r requirements.txt
+Every time I push to GitHub, it automatically:
 
-# Run tests
-pytest test_app.py -v
-```
-
-Expected output:
-```
-test_app.py::test_home_math      PASSED
-test_app.py::test_home_route     PASSED
-test_app.py::test_health_route   PASSED
-test_app.py::test_add_route      PASSED
-test_app.py::test_add_zeros      PASSED
-
-5 passed in 0.12s
-```
+1. Installs dependencies
+2. Runs all tests
+3. Deploys to Render (only if tests pass)
 
 ---
 
-## Running the App Locally
+## Screenshots
 
-```bash
-python app.py
-```
+### GitHub Actions — Pipeline Passing
+![alt text](public/github.png)
 
-Visit: http://localhost:5000
+### Render — Live Deployment
+![alt text](public/render.png)
 
-| Endpoint       | Response                              |
-|----------------|---------------------------------------|
-| `GET /`        | `{"message": "Hello from CI/CD..."}` |
-| `GET /health`  | `{"status": "healthy"}`              |
-| `GET /add/3/4` | `{"result": 7}`                      |
+### Live App in Browser
+![alt text](public/1.png)
 
 ---
 
-## Deployment Setup (Render)
+## Tools Used
 
-### Step 1 — Create Render Web Service
-1. Go to [render.com](https://render.com) → **New → Web Service**
-2. Connect your GitHub repository
-3. Set:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app:app`
-   - **Auto-Deploy:**  Enabled
-
-### Step 2 — Get Deploy Hook URL
-1. In Render → your service → **Settings → Deploy Hook**
-2. Copy the URL
-
-### Step 3 — Add GitHub Secret
-1. In GitHub → your repo → **Settings → Secrets → Actions**
-2. Add secret: `RENDER_DEPLOY_HOOK_URL` = paste the URL
-
-### Step 4 — Push & Watch It Deploy!
-```bash
-git add .
-git commit -m "feat: initial CI/CD setup"
-git push origin main
-```
-
+| Tool | Purpose |
+|------|---------|
+| Flask | Backend app |
+| pytest | Unit testing |
+| GitHub Actions | Automate pipeline |
+| Render | Host the app |
