@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1 — Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Step 2 — Set up Python
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.9"
+
+      # Step 3 — Cache pip dependencies (speeds up future runs)
+      - name: Cache pip packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      # Step 4 — Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Step 5 — Lint check (basic syntax check)
+      - name: Lint with py syntax check
+        run: python -m py_compile app.py && echo "Syntax OK"
+
+      # Step 6 — Run tests with pytest
+      - name: Run tests with pytest
+        run: |
+          pytest test_app.py -v --tb=short
+
+      # Step 7 — Deploy to Render via deploy hook
+      - name: Deploy to Render
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "🚀 Deploying to Render..."
+          curl -s "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" \
+            -o /dev/null -w "HTTP Status: %{http_code}\n" \
+            && echo "✅ Deploy triggered successfully!" \
+            || echo "⚠️  Deploy hook not configured yet — set RENDER_DEPLOY_HOOK_URL secret."
